@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<link
+			rel="stylesheet"
+			href="https://s.brightspace.com/lib/fonts/0.6.1/fonts.css"
+		/>
+
+		<!-- ✅ Your Brightspace Core bundle (you uploaded this in Manage Files) -->
+		<script
+			type="module"
+			src="/content/enforced/12361-SB-Abdallah_Abou-Chahine/brightspace-core-bundle.js?v=20260119"
+		></script>
+
+		<style>
+			html,
+			body {
+				background-color: rgba(255, 255, 255, 0) !important;
+				margin: 0;
+				padding: 0;
+				font-family: Lato, sans-serif;
+				color: #202122;
+				overflow: visible !important;
+				height: auto !important;
+			}
+
+			* {
+				scrollbar-width: none;
+				-ms-overflow-style: none;
+				box-sizing: border-box;
+			}
+			*::-webkit-scrollbar {
+				width: 0px;
+				height: 0px;
+			}
+
+			.d2l-wrap {
+				padding: 10px;
+			}
+
+			.d2l-card {
+				background: #ffffff;
+				border: 1px solid #cdd5dc;
+				border-radius: 14px;
+				padding: 16px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+				overflow: visible !important;
+				max-height: none !important;
+				height: auto !important;
+			}
+
+			.d2l-accent {
+				height: 4px;
+				width: 54px;
+				background: #006fbf;
+				border-radius: 999px;
+				margin-bottom: 10px;
+			}
+
+			.d2l-title {
+				margin: 0;
+				font-size: 18px;
+				font-weight: 750;
+				color: #202122;
+				letter-spacing: 0.2px;
+			}
+
+			.d2l-divider {
+				height: 1px;
+				background: #e5e9ee;
+				margin: 12px 0;
+			}
+
+			.demo-row {
+				display: grid;
+				gap: 12px;
+			}
+
+			.demo-note {
+				font-size: 13px;
+				color: #494c4e;
+				line-height: 1.55;
+			}
+
+			.demo-box {
+				border: 1px dashed #cdd5dc;
+				border-radius: 12px;
+				padding: 12px;
+				background: #f9fbff;
+			}
+
+			/* Helps some components breathe */
+			d2l-button,
+			d2l-button-subtle,
+			d2l-dropdown,
+			d2l-input-text,
+			d2l-input-number,
+			d2l-input-checkbox,
+			d2l-input-radio,
+			d2l-input-search,
+			d2l-tabs,
+			d2l-more-less,
+			d2l-alert {
+				display: inline-block;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="d2l-wrap">
+			<div class="d2l-card">
+				<div class="d2l-accent"></div>
+				<h2 class="d2l-title">calendar</h2>
+				<div class="d2l-divider"></div>
+
+				<div class="demo-row">
+					<div class="demo-note">
+						This page is a placeholder demo container for this
+						component folder. If you want, I can expand this file
+						with a proper interactive example next.
+					</div>
+					<div class="demo-box">
+						<strong>Loaded core bundle ✅</strong><br />
+						Add specific markup for this component here.
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			// Optional: remove "stuck" focus box after mouse clicks
+			document.addEventListener("click", () => {
+				setTimeout(() => {
+					if (
+						document.activeElement &&
+						document.activeElement !== document.body
+					) {
+						document.activeElement.blur();
+					}
+				}, 0);
+			});
+		</script>
+	</body>
+</html>
