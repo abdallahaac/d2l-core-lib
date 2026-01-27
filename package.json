@@ -64,7 +64,7 @@
     "rollup-plugin-delete": "^3",
     "sass": "^1",
     "sinon": "^21",
-    "stylelint": "^16",
+    "stylelint": "^17",
     "web-component-analyzer": "^2"
   },
   "dependencies": {
