@@ -16,6 +16,7 @@
     "build": "npm run build:clean && npm run build:icons && npm run build:illustrations && npm run build:sass && npm run build:wca",
     "build:brightspace-bundle": "rollup -c ./rollup/rollup.brightspace-bundle.config.js",
     "build-static": "rollup -c ./rollup/rollup.config.js",
+    "build:pages": "npm run build && npm run build-static",
     "lint": "npm run lint:eslint && npm run lint:style",
     "lint:eslint": "eslint .",
     "lint:style": "stylelint \"**/*.{js,html}\" --ignore-path .gitignore",

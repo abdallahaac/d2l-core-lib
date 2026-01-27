@@ -30,11 +30,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Generate build artifacts (icons, illustrations, etc.)
-        run: npm run build
-
       - name: Build static site
-        run: npm run build-static
+        run: npm run build:pages
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
