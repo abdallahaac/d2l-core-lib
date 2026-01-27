@@ -1,0 +1,72 @@
+import { CollectionMixin } from '../../mixins/collection/collection-mixin.js';
+import '../../node_modules/@lit/reactive-element/reactive-element.js';
+import { html as b } from '../../node_modules/lit-html/lit-html.js';
+import '../../node_modules/lit-element/lit-element.js';
+import { SubscriberRegistryController } from '../../controllers/subscriber/subscriberControllers.js';
+
+const PageableMixin = superclass => class extends CollectionMixin(superclass) {
+
+	static get properties() {
+		return {
+			_itemShowingCount: { state: true },
+		};
+	}
+
+	constructor() {
+		super();
+
+		this._itemShowingCount = 0;
+		this._pageableSubscriberRegistry = new SubscriberRegistryController(this, 'pageable', {
+			onSubscribe: this._updatePageableSubscriber.bind(this),
+			onUnsubscribe: this._clearPageableSubscriber.bind(this),
+			updateSubscribers: this._updatePageableSubscribers.bind(this)
+		});
+	}
+
+	firstUpdated(changedProperties) {
+		super.firstUpdated(changedProperties);
+		this._updateItemShowingCount();
+	}
+
+	updated(changedProperties) {
+		super.updated(changedProperties);
+
+		if (changedProperties.has('itemCount') || changedProperties.has('_itemShowingCount')) {
+			this._pageableSubscriberRegistry.updateSubscribers();
+		}
+	}
+
+	_clearPageableSubscriber(subscriber) {
+		subscriber._pageableInfo = null;
+	}
+
+	/* must be implemented by consumer */
+	_getItemByIndex(index) { } // eslint-disable-line no-unused-vars
+
+	/* must be implemented by consumer */
+	_getItemShowingCount() { }
+
+	_getLastItemIndex() {
+		return this._itemShowingCount - 1;
+	}
+
+	_renderPagerContainer() {
+		return b`<slot name="pager"></slot>`;
+	}
+
+	_updateItemShowingCount() {
+		this._itemShowingCount = this._getItemShowingCount();
+	}
+
+	_updatePageableSubscriber(subscriber, doUpdate = true) {
+		if (doUpdate) this._updateItemShowingCount();
+		subscriber._pageableInfo = { itemShowingCount: this._itemShowingCount, itemCount: this.itemCount };
+	}
+
+	_updatePageableSubscribers(subscribers) {
+		subscribers.forEach(subscriber => this._updatePageableSubscriber(subscriber, false));
+	}
+
+};
+
+export { PageableMixin };

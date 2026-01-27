@@ -1,0 +1,41 @@
+import '../colors/colors.js';
+import '../../node_modules/@lit/reactive-element/reactive-element.js';
+import '../../node_modules/lit-html/lit-html.js';
+import '../../node_modules/lit-element/lit-element.js';
+import { css as i } from '../../node_modules/@lit/reactive-element/css-tag.js';
+
+const iconStyles = i`
+	:host {
+		-webkit-align-items: center;
+		align-items: center;
+		color: var(--d2l-color-tungsten);
+		display: -ms-inline-flexbox;
+		display: -webkit-inline-flex;
+		display: inline-flex;
+		fill: var(--d2l-icon-fill-color, currentcolor);
+		-ms-flex-align: center;
+		-ms-flex-pack: center;
+		height: var(--d2l-icon-height, 18px);
+		-webkit-justify-content: center;
+		justify-content: center;
+		stroke: var(--d2l-icon-stroke-color, none);
+		vertical-align: middle;
+		width: var(--d2l-icon-width, 18px);
+	}
+	:host([hidden]) {
+		display: none;
+	}
+	svg, ::slotted(svg) {
+		display: block;
+		height: 100%;
+		pointer-events: none;
+		width: 100%;
+	}
+	svg[mirror-in-rtl],
+	::slotted(svg[mirror-in-rtl]) {
+		transform: var(--d2l-mirror-transform, ${document.dir === 'rtl' ? i`scale(-1, 1)` : i`none`}); /* stylelint-disable-line @stylistic/string-quotes, @stylistic/function-whitespace-after */
+		transform-origin: center;
+	}
+`;
+
+export { iconStyles };

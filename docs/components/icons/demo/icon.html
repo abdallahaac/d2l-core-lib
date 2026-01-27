@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta charset="UTF-8">
+		<link rel="stylesheet" href="../../demo/styles.css" type="text/css">
+		<script type="module">
+			import '../../demo/demo-page.js';
+			import '../icon.js';
+			import './icon-color-override.js';
+			import './icon-size-override.js';
+		</script>
+	</head>
+	<body unresolved>
+
+		<d2l-demo-page page-title="d2l-icon">
+
+			<h3>Tiers</h3>
+			<d2l-demo-snippet>
+				<template>
+					<d2l-icon icon="tier1:assignments"></d2l-icon>
+					<d2l-icon icon="tier2:assignments"></d2l-icon>
+					<d2l-icon icon="tier3:assignments"></d2l-icon>
+				</template>
+			</d2l-demo-snippet>
+
+			<h3>Color Override</h3>
+			<d2l-demo-snippet>
+				<template>
+					<d2l-icon-demo-color-override>
+						<d2l-icon icon="tier1:assignments"></d2l-icon>
+						<d2l-icon icon="tier2:assignments"></d2l-icon>
+						<d2l-icon icon="tier3:assignments"></d2l-icon>
+					</d2l-icon-demo-color-override>
+				</template>
+			</d2l-demo-snippet>
+
+		<h3>Size Override</h3>
+			<d2l-demo-snippet>
+				<template>
+					<d2l-icon-demo-size-override>
+						<d2l-icon icon="tier1:assignments"></d2l-icon>
+						<d2l-icon icon="tier2:assignments"></d2l-icon>
+						<d2l-icon icon="tier3:assignments"></d2l-icon>
+					</d2l-icon-demo-size-override>
+				</template>
+			</d2l-demo-snippet>
+
+		</d2l-demo-page>
+
+	</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta charset="UTF-8">
+		<link rel="stylesheet" href="../../demo/styles.css" type="text/css">
+		<script type="module">
+			import '../../demo/demo-page.js';
+			import '../../icons/icon-custom.js';
+			import '../button-icon.js';
+		</script>
+		<style>
+			.ancestor-container {
+				padding: 0.5rem;
+				position: relative;
+			}
+			.ancestor-container::before {
+				background-color: rgba(0, 0, 0, 0.03);
+				box-sizing: border-box;
+				content: "visible-on-ancestor-target";
+				font-size: 0.7rem;
+				height: 100%;
+				left: 0;
+				padding: 0.5rem;
+				position: absolute;
+				text-align: right;
+				top: 0;
+				width: 100%;
+			}
+			[dir="rtl"].ancestor-container::before {
+				text-align: left;
+			}
+			.translucent-container {
+				height: 150px;
+				position: relative;
+			}
+			.translucent-container > img {
+				border-radius: 6px;
+				height: 100%;
+				position: absolute;
+				width: 300px;
+			}
+			.translucent-container.d2l-visible-on-ancestor-target {
+				width: 300px;
+			}
+			.translucent-container > d2l-button-icon {
+				margin-left: 12px;
+				margin-top: 12px;
+			}
+			[dir="rtl"].translucent-container > d2l-button-icon {
+				margin-left: 0;
+				margin-right: 12px;
+			}
+			.custom {
+				--d2l-button-icon-min-height: 1.5rem;
+				--d2l-button-icon-min-width: 1.5rem;
+				--d2l-button-icon-border-radius: 4px;
+				--d2l-button-focus-color: #006fbf;
+				--d2l-button-focus-offset: 1px;
+			}
+		</style>
+	</head>
+	<body unresolved>
+
+		<d2l-demo-page page-title="d2l-button-icon">
+
+			<h2>Icon Button</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<d2l-button-icon icon="tier1:gear" text="Icon Button"></d2l-button-icon>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button Disabled</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<d2l-button-icon icon="tier1:gear" text="Icon Button" disabled></d2l-button-icon>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button Disabled with Tooltip</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<d2l-button-icon icon="tier1:gear" text="Icon Button" disabled disabled-tooltip="Optional disabled tooltip"></d2l-button-icon>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button Translucent</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<div class="translucent-container">
+						<img alt="" src="https://s.brightspace.com/course-images/images/e4fbb461-4cd9-4512-8304-44f2c2b741f1/tile-low-density-max-size.jpg">
+						<d2l-button-icon icon="tier1:gear" text="Icon Button" translucent></d2l-button-icon>
+					</div>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button with Horizontal Align</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<div style="border: 1px dashed #999999; text-align: start;">
+						<d2l-button-icon icon="tier1:gear" text="Button Edge Aligned (default)"></d2l-button-icon>
+						<div>Lorem ipsum dolor sit amet, consectetur adipiscing elit</div>
+						<d2l-button-icon icon="tier1:gear" text="Button Content Aligned" h-align="text"></d2l-button-icon>
+					</div>
+					<div style="border: 1px dashed #999999; text-align: end;">
+						<d2l-button-icon icon="tier1:gear" text="Button Edge Aligned (default)"></d2l-button-icon>
+						<div>Lorem ipsum dolor sit amet, consectetur adipiscing elit</div>
+						<d2l-button-icon icon="tier1:gear" text="Button Content Aligned" h-align="text-end"></d2l-button-icon>
+					</div>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button with Visible on Ancestor</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<div class="ancestor-container d2l-visible-on-ancestor-target">
+						<d2l-button-icon icon="tier1:home" text="Home"></d2l-button-icon>
+						<d2l-button-icon icon="tier1:bookmark-hollow" text="Bookmark"></d2l-button-icon>
+						<d2l-button-icon icon="tier1:gear" text="Gear" visible-on-ancestor></d2l-button-icon>
+					</div>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button with Translucent + Visible on Ancestor</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<div class="translucent-container d2l-visible-on-ancestor-target">
+						<img alt="" src="https://s.brightspace.com/course-images/images/e4fbb461-4cd9-4512-8304-44f2c2b741f1/tile-low-density-max-size.jpg">
+						<d2l-button-icon icon="tier1:gear" text="Settings" translucent visible-on-ancestor></d2l-button-icon>
+					</div>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button with Customized Size and Focus Box-Shadow</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<d2l-button-icon icon="tier1:search" text="Search" class="custom"></d2l-button-icon>
+				</template>
+			</d2l-demo-snippet>
+
+			<h2>Icon Button with Custom Icon</h2>
+
+			<d2l-demo-snippet>
+				<template>
+					<d2l-button-icon text="Custom Icon Button">
+						<d2l-icon-custom slot="icon">
+							<svg xmlns="http://www.w3.org/2000/svg" mirror-in-rtl="true">
+		 						<path fill="#494c4e" d="M18 12v5a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1v-5a1 1 0 0 1 2 0v4h14v-4a1 1 0 0 1 2 0z"/>
+		 						<path fill="#494c4e" d="M13.85 3.15l-2.99-3A.507.507 0 0 0 10.5 0H5.4A1.417 1.417 0 0 0 4 1.43v11.14A1.417 1.417 0 0 0 5.4 14h7.2a1.417 1.417 0 0 0 1.4-1.43V3.5a.47.47 0 0 0-.15-.35zM7 2h1a1 1 0 0 1 0 2H7a1 1 0 0 1 0-2zm4 10H7a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2zm0-4H7a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2z"/>
+		 					</svg>
+						</d2l-icon-custom>
+					</d2l-button-icon>
+				</template>
+			</d2l-demo-snippet>
+		</d2l-demo-page>
+
+		<script>
+			document.addEventListener('click', e => {
+				if (e.target.tagName !== 'D2L-BUTTON-ICON') return;
+				console.log('button clicked', e.target);
+			});
+		</script>
+
+	</body>
+</html>

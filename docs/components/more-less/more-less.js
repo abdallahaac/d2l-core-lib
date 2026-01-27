@@ -1,0 +1,367 @@
+import '../button/button-subtle.js';
+import '../../node_modules/@lit/reactive-element/reactive-element.js';
+import { nothing as A, html as b } from '../../node_modules/lit-html/lit-html.js';
+import { LitElement as i } from '../../node_modules/lit-element/lit-element.js';
+import { isComposedAncestor, getComposedChildren } from '../../helpers/dom.js';
+import { classMap as e } from '../../node_modules/lit-html/directives/class-map.js';
+import { getComposedActiveElement } from '../../helpers/focus.js';
+import { getFlag } from '../../helpers/flags.js';
+import { getUniqueId } from '../../helpers/uniqueId.js';
+import { ifDefined as o$1 } from '../../node_modules/lit-html/directives/if-defined.js';
+import { LocalizeCoreElement } from '../../helpers/localize-core-element.js';
+import { overflowHiddenDeclarations } from '../../helpers/overflow.js';
+import index from '../../node_modules/resize-observer-polyfill/dist/ResizeObserver.es.js';
+import { styleMap as o } from '../../node_modules/lit-html/directives/style-map.js';
+import { css as i$1 } from '../../node_modules/@lit/reactive-element/css-tag.js';
+
+const transitionDur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400;
+
+/**
+ * A component used to minimize the display of long content, while providing a way to reveal the full content.
+ * @slot - Default content placed inside of the component
+ */
+class MoreLess extends LocalizeCoreElement(i) {
+
+	static get properties() {
+		return {
+			/**
+			 * Indicates whether element is in "more" state
+			 * @type {boolean}
+			 */
+			expanded: { type: Boolean, reflect: true },
+
+			/**
+			 * Aligns the leading edge of more/less button text if value is set to "text" for left-aligned layouts, the trailing edge of text if value is set to "text-end" for right-aligned layouts
+			 * @type {'text'|'text-end'|''}
+			 */
+			hAlign: { type: String, attribute: 'h-align' },
+
+			/**
+			 * The maximum height of the content when in "less" state
+			 * @type {string}
+			 */
+			height: { type: String },
+
+			/**
+			 * Whether the component is active or inactive
+			 * @type {boolean}
+			 */
+			inactive: { type: Boolean, reflect: true },
+			__maxHeight: { state: true },
+			__transitionAdded: { state: true }
+		};
+	}
+
+	static get styles() {
+		return i$1`
+			:host {
+				display: flow-root;
+			}
+
+			.d2l-more-less-content {
+				display: flow-root;
+				margin: -1em -1em 0;
+				padding: 1em 1em 0;
+				${overflowHiddenDeclarations}
+			}
+			.d2l-more-less-transition {
+				transition: max-height ${transitionDur}ms cubic-bezier(0, 0.7, 0.5, 1);
+			}
+			:host(:not([expanded]):not([inactive])) .d2l-more-less-content {
+				-webkit-mask-image: linear-gradient(to top, transparent, #000000 1em);
+				mask-image: linear-gradient(to top, transparent, #000000 1em);
+			}
+			:host([inactive]) .d2l-more-less-toggle {
+				display: none;
+			}
+
+			.force-margin-scroll {
+				height: 1px;
+				margin-top: -1px;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.d2l-more-less-transition {
+					transition: none;
+				}
+			}
+		`;
+	}
+
+	constructor() {
+		super();
+
+		this.expanded = false;
+		this.height = '4em';
+		this.inactive = false;
+
+		this.__transitionAdded = false;
+		this.__maxHeight = this.height;
+
+		this.__baseHeight = 0;
+		this.__contentId = getUniqueId();
+		this.__contentSlot = null;
+		this.__content = null;
+		this.__autoExpanded = false;
+		this.__shift = false;
+		this.__bound_transitionEvents = null;
+
+		this._observeContentOnly = getFlag('GAUD-8725-more-less-refactor-resizing', true);
+		if (!this._observeContentOnly) this._mutationObserver = new MutationObserver(this.__reactToMutationChanges.bind(this));
+		this._resizeObserver = new index(this.__reactToChanges.bind(this));
+	}
+
+	disconnectedCallback() {
+		super.disconnectedCallback();
+
+		this._resizeObserver.disconnect();
+		if (!this._observeContentOnly) this._mutationObserver.disconnect();
+
+		this.shadowRoot.removeEventListener('transitionstart', this.__bound_transitionEvents);
+		this.shadowRoot.removeEventListener('transitionend', this.__bound_transitionEvents);
+		this.shadowRoot.removeEventListener('transitioncancel', this.__bound_transitionEvents);
+		this.shadowRoot.removeEventListener('transitionrun', this.__bound_transitionEvents);
+	}
+
+	firstUpdated() {
+		super.firstUpdated();
+
+		this.__content = this.shadowRoot.querySelector('.d2l-more-less-content');
+		if (this._observeContentOnly) {
+			this.__reactToChanges();
+			this._resizeObserver.observe(this.__content);
+		} else {
+			this.__contentSlot = this.shadowRoot.querySelector('.d2l-more-less-content slot');
+			this.__startObserving();
+		}
+
+		this.__bound_transitionEvents = this.__transitionEvents.bind(this);
+		this.shadowRoot.addEventListener('transitionstart', this.__bound_transitionEvents);
+		this.shadowRoot.addEventListener('transitionend', this.__bound_transitionEvents);
+		this.shadowRoot.addEventListener('transitioncancel', this.__bound_transitionEvents);
+		this.shadowRoot.addEventListener('transitionrun', this.__bound_transitionEvents);
+	}
+
+	render() {
+		const contentClasses = {
+			'd2l-more-less-content': true,
+			'd2l-more-less-transition': this.__transitionAdded
+		};
+
+		// The .force-margin-scroll div is used to force content bottom margin to be included in scrollHeight calculations.
+		// The load and slotchange events can be removed when GAUD-8725-more-less-refactor-resizing is removed
+		return b`
+			<div
+				id="${this.__contentId}"
+				class=${e(contentClasses)}
+				style=${o({ maxHeight: `${this.__maxHeight}` })}
+				@focusin="${this.__focusIn}"
+				@focusout="${this.__focusOut}"
+				@load=${this._observeContentOnly ? undefined : this.__reactToChanges}>
+				<slot @slotchange=${this._observeContentOnly ? undefined : this.#handleSlotChange}></slot>
+				${this._observeContentOnly ? b`<div class="force-margin-scroll"></div>` : A}
+			</div>
+			<d2l-button-subtle
+				class="d2l-more-less-toggle"
+				icon="${this.__computeIcon()}"
+				aria-controls="${this.__contentId}"
+				expanded="${this.__computeAriaExpanded()}"
+				@click="${this.__toggleOnClick}"
+				text="${this.__computeText()}"
+				h-align="${o$1(this.hAlign)}">
+			</d2l-button-subtle>
+		`;
+	}
+
+	__adjustToContent() {
+		if (this.__baseHeight === 0) {
+			this.__init_setBaseHeight();
+			return;
+		}
+
+		const contentHeight = this.__content.scrollHeight;
+		const currentHeight = this.__content.offsetHeight;
+
+		if (contentHeight <= this.__baseHeight) {
+			if (!this.inactive) {
+				this.__adjustToContent_makeInactive();
+			}
+			return;
+		}
+
+		if (this.expanded && contentHeight !== currentHeight) {
+			this.__adjustToContent_resize.bind(this, contentHeight)();
+			return;
+		}
+
+		if (this.inactive) {
+			this.__adjustToContent_makeActive();
+		}
+	}
+
+	__adjustToContent_makeActive() {
+		this.inactive = false;
+		this.__maxHeight = this.height;
+	}
+
+	__adjustToContent_makeInactive() {
+		this.inactive = true;
+		this.expanded = false;
+		// Include 1px of given room to account for issues with Firefox rounding the content's scroll height
+		this.__maxHeight = `${this.__content.scrollHeight + 1}px`;
+	}
+
+	__adjustToContent_resize(contentHeight) {
+		// Include 1px of given room to account for issues with Firefox rounding the content's scroll height
+		this.__maxHeight = `${contentHeight + 1}px`;
+	}
+
+	__computeAriaExpanded() {
+		return this.expanded ? 'true' : 'false';
+	}
+
+	__computeIcon() {
+		return this.expanded ? 'tier1:chevron-up' : 'tier1:chevron-down';
+	}
+
+	__computeText() {
+		return this.localize(this.expanded ? 'components.more-less.less' : 'components.more-less.more');
+	}
+
+	__expand() {
+		this.__transitionAdded = true;
+		this.__maxHeight = `${this.__content.scrollHeight}px`;
+		this.expanded = true;
+	}
+
+	async __focusIn(e) {
+		if (this.inactive || this.expanded) {
+			return;
+		}
+
+		const target = e.composedPath()[0] || e.target;
+
+		const em = parseInt(getComputedStyle(this.__content).getPropertyValue('font-size'));
+		const { y: contentY, height: contentHeight } = this.__content.getBoundingClientRect();
+		const { y: targetY, height: targetHeight } = target.getBoundingClientRect();
+
+		if (targetY + targetHeight > contentY + contentHeight - em) {
+			this.__expand();
+			this.__autoExpanded = true;
+			await (transitionDur && new Promise(r => setTimeout(r, transitionDur)));
+		}
+	}
+
+	async __focusOut({ relatedTarget }) {
+
+		if (this.inactive
+			|| !this.__autoExpanded
+			|| isComposedAncestor(this.__content, relatedTarget)
+		) {
+			return;
+		}
+
+		this.__shrink();
+		this.__autoExpanded = false;
+
+		relatedTarget && await new Promise(r => relatedTarget.addEventListener('focus', r, { once: true }));
+		const target = getComposedActiveElement();
+
+		await (transitionDur && new Promise(r => setTimeout(r, transitionDur)));
+		const activeElement = getComposedActiveElement();
+		if (target === activeElement) {
+			target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+		}
+	}
+
+	__init_measureBaseHeight() {
+		this.__baseHeight = this.__content.offsetHeight;
+		this.__adjustToContent();
+	}
+
+	__init_setBaseHeight() {
+		this.__maxHeight = this.height;
+
+		requestAnimationFrame(() => {
+			this.__init_measureBaseHeight();
+		});
+	}
+
+	// Remove when GAUD-8725-more-less-refactor-resizing is removed
+	__isOwnMutation(mutation) {
+		return mutation.target === this.__content
+			&& (mutation.type === 'style' || mutation.type === 'attributes');
+	}
+
+	__reactToChanges() {
+		this.__transitionAdded = true;
+		this.__adjustToContent();
+	}
+
+	// Remove when GAUD-8725-more-less-refactor-resizing is removed
+	__reactToMutationChanges(mutations) {
+		if (mutations
+			&& Array.isArray(mutations)
+			&& mutations.every(this.__isOwnMutation.bind(this))
+		) {
+			return;
+		}
+
+		this.__reactToChanges();
+	}
+
+	__shrink() {
+		this.__transitionAdded = true;
+		this.__maxHeight = this.height;
+		this.expanded = false;
+		this.__content.scrollTo({ top: 0, behavior: 'instant' });
+	}
+
+	// Remove when GAUD-8725-more-less-refactor-resizing is removed
+	__startObserving() {
+		this._resizeObserver.disconnect();
+		this._mutationObserver.disconnect();
+
+		if (this.__contentSlot) {
+			const children = getComposedChildren(this.__contentSlot);
+			for (let i = 0; i < children.length; ++i) {
+				this._resizeObserver.observe(children[i]);
+				this._mutationObserver.observe(children[i], {
+					childList: true,
+					subtree: true,
+					characterData: true,
+					attributes: true
+				});
+			}
+		}
+		this._resizeObserver.observe(this.__content);
+		this._mutationObserver.observe(this.__content, {
+			childList: true,
+			subtree: true,
+			characterData: true,
+			attributes: true
+		});
+	}
+
+	__toggleOnClick() {
+		if (this.expanded) {
+			this.__shrink();
+		} else {
+			this.__expand();
+		}
+
+		this.__autoExpanded = false;
+	}
+
+	__transitionEvents(e) {
+		this.dispatchEvent(new CustomEvent(e.type, { bubbles: true, composed: true, detail: e.detail }));
+	}
+
+	// Remove when GAUD-8725-more-less-refactor-resizing is removed
+	#handleSlotChange() {
+		this.__reactToChanges();
+		this.__startObserving();
+	}
+}
+
+customElements.define('d2l-more-less', MoreLess);

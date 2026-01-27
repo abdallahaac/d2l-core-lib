@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta name="viewport" content="width=device-width, minimum-scale=1, initial-scale=1, user-scalable=yes">
+	<meta charset="UTF-8">
+	<link rel="stylesheet" href="../../demo/styles.css" type="text/css">
+	<script type="module">
+		import '../../demo/demo-page.js';
+		import '../../button/button.js';
+		import '../../colors/colors.js';
+		import '../../icons/icon-custom.js';
+		import '../../inputs/input-text.js';
+		import '../../link/link.js';
+		import '../tooltip.js';
+		import '../tooltip-help.js';
+	</script>
+	<style>
+
+		.boundary {
+			background-color: var(--d2l-color-citrine);
+			box-sizing: border-box;
+			display: inline-block;
+			height: 175px;
+			padding-left: 150px;
+			padding-top: 60px;
+			position: relative;
+			width: 350px;
+		}
+
+		.bounded {
+			border: 1px solid #cdd5dc;
+			border-radius: 6px;
+			height: 200px;
+			overflow: hidden;
+			padding: 20px;
+			width: 200px;
+		}
+
+		.truncated {
+			border: 1px solid #cdd5dc;
+			border-radius: 6px;
+			height: 200px;
+			padding: 20px;
+			width: 200px;
+		}
+
+		.truncated d2l-button {
+			margin-bottom: 20px;
+			max-width: 100%;
+		}
+
+		.truncated d2l-button span {
+			display: block;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.truncated d2l-link {
+			display: flex;
+		}
+
+		.dark-background {
+			background-color: black;
+			padding: 20px;
+		}
+
+	</style>
+</head>
+
+<body unresolved>
+
+	<d2l-demo-page page-title="d2l-tooltip">
+
+		<h2>Tooltip (info)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-button id="tooltip-preview">Preview</d2l-button>
+				<d2l-tooltip for="tooltip-preview">
+					Tooltip for the Preview button.
+				</d2l-tooltip>
+				<d2l-button id="tooltip-settings">Settings</d2l-button>
+				<d2l-tooltip for="tooltip-settings">
+					Tooltip for the Settings button.
+				</d2l-tooltip>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (error)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-input-text placeholder="Hover for Error" id="tooltip-error" aria-invalid="true" label="label"></d2l-input-text>
+				<d2l-tooltip for="tooltip-error" state="error" align="start" offset="10">
+					Your error message will display here
+				</d2l-tooltip>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (position)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<div>
+					<select id="position">
+						<option value="bottom" selected>bottom</option>
+						<option value="left">left</option>
+						<option value="right">right</option>
+						<option value="top">top</option>
+					</select>
+					<select id="align">
+						<option value="center" selected>center</option>
+						<option value="start">start</option>
+						<option value="end">end</option>
+					</select>
+				</div>
+				<div style="text-align: center;">
+					<d2l-button id="tooltip-position">Tooltip Position</d2l-button>
+					<d2l-tooltip for="tooltip-position">
+						This tooltip will be positioned according to the above selections for location and alignment.
+					</d2l-tooltip>
+				</div>
+				<script data-demo-hide>
+					const demo = document.currentScript.parentNode;
+					demo.querySelector('#position').addEventListener('change', e => {
+						demo.querySelector('d2l-tooltip').setAttribute('position', e.target.value);
+					});
+					demo.querySelector('#align').addEventListener('change', e => {
+						demo.querySelector('d2l-tooltip').align = (e.target.value !== 'center' ? e.target.value : undefined);
+					});
+				</script>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (boundary)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<div class="boundary">
+					<d2l-button id="tooltip-boundary">Tooltip boundary</d2l-button>
+					<d2l-tooltip for="tooltip-boundary"
+						boundary="{&quot;top&quot;:0, &quot;bottom&quot;:0, &quot;left&quot;:0, &quot;right&quot;:0}">
+						This tooltip will not expand beyond its boundaries unless it is impossible to fit it inside
+					</d2l-tooltip>
+				</div>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (delay)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-button id="tooltip-delay">Hover and Wait</d2l-button>
+				<d2l-tooltip for="tooltip-delay" delay="1000">
+					Your delayed message will display here
+				</d2l-tooltip>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (force-show)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-button id="tooltip-force-show">Always visible</d2l-button>
+				<d2l-tooltip for="tooltip-force-show" force-show>
+					Always visible message
+				</d2l-tooltip>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (announced)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-button id="tooltip-announced">Announced</d2l-button>
+				<d2l-tooltip for="tooltip-announced" announced>
+					Some information
+				</d2l-tooltip>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (bounding container)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<div class="bounded">
+					<d2l-button id="tooltip-bounded">Bounded Tooltip</d2l-button>
+					<d2l-tooltip for="tooltip-bounded">
+						A tooltip message inside of a container that hides overflow.
+					</d2l-tooltip>
+				</div>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (only show if truncating)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<div class="truncated">
+					<d2l-button id="tooltip-short"><span>Short Tooltip</span></d2l-button>
+					<d2l-tooltip for="tooltip-short" show-truncated-only>
+						This tooltip will not show.
+					</d2l-tooltip>
+					<d2l-button id="tooltip-long"><span>Very Very Very Very Long Tooltip</span></d2l-button>
+					<d2l-tooltip for="tooltip-long" show-truncated-only>
+						Very Very Very Very Long Tooltip - this tooltip will show because the text is truncating.
+					</d2l-tooltip>
+					<d2l-link id="link-short" href="https://www.d2l.com" lines="1">Short Text</d2l-link>
+					<d2l-tooltip for="link-short" show-truncated-only>
+						This tooltip will not show.
+					</d2l-tooltip>
+					<d2l-link id="link-long" href="https://www.d2l.com" lines="1">Very Very Very Very Long Text</d2l-link>
+					<d2l-tooltip for="link-long" show-truncated-only>
+						Very Very Very Very Long Text - this tooltip will show because the text is truncating.
+					</d2l-tooltip>
+				</div>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Tooltip (dark background)</h2>
+		<d2l-demo-snippet>
+			<template>
+				<div class="dark-background">
+					<d2l-button id="tooltip-dark-background">Dark Background</d2l-button>
+					<d2l-tooltip for="tooltip-dark-background">
+						All tooltips have an outline.
+					</d2l-tooltip>
+				</div>
+			</template>
+		</d2l-demo-snippet>
+
+		<h2>Help Tooltip</h2>
+		<d2l-demo-snippet>
+			<template>
+				<d2l-tooltip-help text="Helpful label">Contents should elaborate on the label (be short and concise)</d2l-tooltip-help>
+				<p class="d2l-body-small" style="padding-top: 20px;">
+					This is some sample text.
+					<d2l-tooltip-help text="Helpful label" inherit-font-style>Contents should elaborate on the label (be short and concise)</d2l-tooltip-help>
+				</p>
+				<p class="d2l-body-compact">
+					This is some sample text.
+					<d2l-tooltip-help text="Helpful label" inherit-font-style>Contents should elaborate on the label (be short and concise)</d2l-tooltip-help>
+				</p>
+				<p class="d2l-body-compact">
+					Using an icon.
+					<d2l-tooltip-help icon="tier1:edit" text="Helpful label" inherit-font-style>Contents should elaborate on the label (be short and concise)</d2l-tooltip-help>
+				</p>
+				<p class="d2l-body-compact">
+					Using a custom icon.
+					<d2l-tooltip-help text="Helpful label" inherit-font-style>
+						Contents should elaborate on the label (be short and concise)
+						<d2l-icon-custom slot="icon">
+							<svg xmlns="http://www.w3.org/2000/svg" mirror-in-rtl="true">
+		 						<path fill="#494c4e" d="M18 12v5a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1v-5a1 1 0 0 1 2 0v4h14v-4a1 1 0 0 1 2 0z"/>
+		 						<path fill="#494c4e" d="M13.85 3.15l-2.99-3A.507.507 0 0 0 10.5 0H5.4A1.417 1.417 0 0 0 4 1.43v11.14A1.417 1.417 0 0 0 5.4 14h7.2a1.417 1.417 0 0 0 1.4-1.43V3.5a.47.47 0 0 0-.15-.35zM7 2h1a1 1 0 0 1 0 2H7a1 1 0 0 1 0-2zm4 10H7a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2zm0-4H7a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2z"/>
+		 					</svg>
+						</d2l-icon-custom>
+					</d2l-tooltip-help>
+				</p>
+				<p class="d2l-body-compact" style="max-width: 100px;">
+					Wrapped:
+					<d2l-tooltip-help text="Due: Jan 20, 2026">Other due date information</d2l-tooltip-help>
+				</p>
+			</template>
+		</d2l-demo-snippet>
+
+		<d2l-demo-snippet>
+			<template>
+				<d2l-button id="toggle" disabled-tooltip="This tooltip shows if button is disabled, but only after refocusing">Toggle Disable</d2l-button>
+				<script>
+					document.querySelector('#toggle').addEventListener('click', e => e.target.disabled = !e.target.disabled);
+					document.addEventListener('d2l-tooltip-show', e => console.log('d2l-tooltip-show', e.target));
+					document.addEventListener('d2l-tooltip-hide', e => console.log('d2l-tooltip-hide', e.target));
+				</script>
+			</template>
+		</d2l-demo-snippet>
+
+	</d2l-demo-page>
+
+</body>
+
+</html>
